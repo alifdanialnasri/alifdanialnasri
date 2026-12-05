@@ -103,6 +103,7 @@ PINK, CYAN, YELLOW = "#FF2A6D", "#05D9E8", "#F9F002"
 TEXT, DIM = "#D1F7FF", "#8A7CB8"
 NEON = [PINK, CYAN, YELLOW]
 W = 1000
+GAP_X, GAP_Y = 8, 14  # transparent margin around every panel (px, in panel units)
 MONO_W = 0.54  # Share Tech Mono advance width per em
 
 
@@ -264,7 +265,8 @@ def heading(code, title, cmd, y=40, color=PINK):
 def svg(w, h, body, *, title, fonts=("sharetechmono-400", "orbitron-700"), css="", frame_color=PINK, framed=True):
     style = "".join(font(f) for f in fonts) + BASE_CSS + css
     inner = (frame(w, h, frame_color) if framed else "") + body
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(title)}">
+    ow, oh = w + 2 * GAP_X, h + 2 * GAP_Y
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{ow}" height="{oh}" viewBox="{-GAP_X} {-GAP_Y} {ow} {oh}" role="img" aria-label="{esc(title)}">
 <title>{esc(title)}</title>
 <style>{style}</style>
 <defs>{DEFS}</defs>
@@ -325,6 +327,8 @@ def build_header(d):
   <linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="{CYAN}" stop-opacity="0"/>
     <stop offset=".5" stop-color="{CYAN}" stop-opacity=".18"/><stop offset="1" stop-color="{CYAN}" stop-opacity="0"/></linearGradient>
 </defs>
+<clipPath id="hclip"><rect width="{W}" height="{h}"/></clipPath>
+<g clip-path="url(#hclip)">
 <rect width="{W}" height="{h}" fill="url(#sky)"/>
 <g opacity=".55">{''.join(f'<circle cx="{(i*137)%W}" cy="{(i*61)%170+8}" r="{1 if i%3 else 1.6}" fill="{TEXT}" class="{"pulse" if i%4==0 else ""}" style="animation-delay:{i%7*.3:.1f}s"/>' for i in range(46))}</g>
 <circle cx="{W/2}" cy="{hz}" r="{sun_r+28}" fill="{PINK}" opacity=".18" filter="url(#glow2)"/>
@@ -336,6 +340,7 @@ def build_header(d):
 <line x1="0" y1="{hz}" x2="{W}" y2="{hz}" stroke="{CYAN}" stroke-width="2" filter="url(#glow)"/>
 <rect class="sweep" x="0" y="0" width="160" height="{hz}" fill="url(#beam)"/>
 <rect width="{W}" height="{h}" fill="url(#lines)"/>
+</g>
 
 <g class="flick" text-anchor="middle">
   <text x="{W/2}" y="98" font-family="'Orb',sans-serif" font-weight="900" font-size="58" letter-spacing="4" fill="{PINK}" opacity=".85" class="ga">{esc(NAME)}</text>
@@ -361,12 +366,12 @@ def build_header(d):
                css=css, framed=False)
 
 
-def build_link(label, value, color):
-    w, h = 250, 64
-    size = min(14.0, (w - 44) / (len(value) * MONO_W))
+def build_link(label, value, color, n):
+    w, h = round((W + 2 * GAP_X) / n - 2 * GAP_X), 80
+    size = min(19.0, (w - 48) / (len(value) * MONO_W))
     body = f"""
-<text x="22" y="28" class="o" font-size="13" letter-spacing="2" fill="{color}" filter="url(#glow)">&gt; {esc(label)}</text>
-<text x="22" y="48" class="m" font-size="{size:.1f}" fill="{TEXT}">{esc(value)}</text>"""
+<text x="24" y="34" class="o" font-size="17" letter-spacing="2" fill="{color}" filter="url(#glow)">&gt; {esc(label)}</text>
+<text x="24" y="60" class="m" font-size="{size:.1f}" fill="{TEXT}">{esc(value)}</text>"""
     return svg(w, h, body, title=f"{label}: {value}", frame_color=color)
 
 
@@ -406,7 +411,7 @@ def build_ops_head():
 def build_card(p, i):
     title, tag, desc, tech, state, _repo = p
     col = NEON[i % 3]
-    w, h = 500, 230
+    w, h = (W + 2 * GAP_X) // 2 - 2 * GAP_X, 230
     lines = textwrap.wrap(desc, 50)[:3]
     chips, x = [], 26
     for t in tech:
@@ -589,7 +594,7 @@ def build_readme(cards, links):
         return f'<img src="./assets/{path}" width="{width}" align="top" alt="{esc(alt)}">'
 
     link_row = "".join(
-        (f'<a href="{esc(url)}">' + img(f"links/{label.lower()}.svg", f"{label}: {value}", f"{100/len(links):.0f}%") + "</a>")
+        (f'<a href="{esc(url)}">' + img(f"links/{label.lower()}.svg", f"{label}: {value}", f"{100/len(links):.2f}%") + "</a>")
         for label, value, url in links)
     card_rows = []
     for i in range(0, len(cards), 2):
@@ -653,7 +658,7 @@ def main():
     }
     links = [l for l in LINKS if l[2]]
     for i, (label, value, _url) in enumerate(links):
-        out[f"links/{label.lower()}.svg"] = build_link(label, value, NEON[i % 3])
+        out[f"links/{label.lower()}.svg"] = build_link(label, value, NEON[i % 3], len(links))
     cards = []
     for i, p in enumerate(PROJECTS):
         name = p[0].lower().replace(" ", "-").replace("_", "-")
