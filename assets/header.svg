@@ -84,7 +84,7 @@
 <g class="m" font-size="13">
   <circle cx="30" cy="27" r="5" fill="#05D9E8" class="pulse" filter="url(#glow)"/>
   <text x="44" y="32" fill="#05D9E8">SYS://NYC.ONLINE</text>
-  <text x="976" y="32" fill="#8A7CB8" text-anchor="end">LOC: MALAYSIA // SYNC 2026-12-06</text>
+  <text x="976" y="32" fill="#8A7CB8" text-anchor="end">LOC: MALAYSIA // SYNC 2026-12-08</text>
 </g>
 <path d="M14,48 V14 H48 M952,14 H986 V48 M14,282 V316 H48 M952,316 H986 V282"
       fill="none" stroke="#F9F002" stroke-width="2" opacity=".8"/>
